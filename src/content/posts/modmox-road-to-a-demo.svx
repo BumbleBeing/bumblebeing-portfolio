@@ -1,0 +1,99 @@
+---
+title: 'ModMox: Road to a Demo'
+blurb: A run can be won, lost, saved and continued. The card pool triples again, Mods and Armor become real things, and the game gets exported for the first time.
+date: 2026-11-28
+tags: [game]
+---
+
+<img
+	src="/modmox/logo.webp"
+	alt="The ModMox logo in blocky cream pixel letters at three times its size, with a gold cog for the first o and an orange cog for the second"
+	width="549"
+	height="144"
+	class="post-pixel"
+/>
+
+[Last time](/blog/modmox-kitty-keep), ModMox had one real Stage and a run that ended
+when you beat its Boss. Eight days and 26 commits later it has a logo, a finish line,
+and a plan for getting into other people's hands. Here's the short version.
+
+## A run you can finish
+
+A run is now its full length: five Stages, one per Tier, each a different color,
+rolled as you go. Hearts don't refill between them. Beat the fifth Boss and you get a
+"Trial won" screen listing the Stages you cleared, and then the credits. Lose your
+last Heart anywhere and you get the other screen.
+
+Runs save, too. The game writes a snapshot every time you arrive at a node, and
+Continue on the main menu picks it up. Next to the save it keeps a Run Log, a record
+of every choice made in the run, yours and the Villain's. With the seed, the log
+replays a run exactly. That made it tempting to use the log as the save, but replaying
+means re-running every decision the AI made, which could take minutes. So the log is
+for chasing bugs and studying how runs go, and the snapshot is for Continue.
+
+## A build you can hand someone
+
+I exported the game early, on purpose, to find the packaging surprises while they were
+cheap. There are Windows and Linux builds now, pushed to a private itch.io project,
+and the first one found a bug right away: a folder of cards that listed fine in the
+editor came up empty in an export.
+
+The roadmap got reorganized around this. Everything between here and a first build for
+playtesters is numbered and in order, and the rest waits behind it.
+
+## 121 cards to 374
+
+The card track kept going, and the pool is at 374 cards from 92 sets. Most of that is
+the Starting Pool, the cards your first collection gets dealt from, which is being
+filled in color by color. The mechanics list grew with it. Hybrid mana is in, along
+with the tri-color lands, battle cry, and Adventure cards, which are drawn as an open
+book with both halves castable. Enchantments got their own starry frame.
+
+## Mods you can hold
+
+<img
+	src="/modmox/mod-icons.webp"
+	alt="Five pixel art cogs at three times their size, one for each rarity: gray, silver, gold, orange and light purple"
+	width="600"
+	height="136"
+	loading="lazy"
+	class="post-pixel"
+/>
+
+Mods were a definition last time. Now there are 26 of them, each a cog in its rarity's
+color. Bulky gives a card +1/+1 for one more mana. Holy gives it +1/+1, flying and
+lifelink for an extra white. Flashy just gives it flash. The two o's in the logo are
+the Rare and Mythic cogs, and on the main menu they turn.
+
+## Things to wear, and somewhere to shop
+
+<img
+	src="/modmox/armor.webp"
+	alt="Four pixel art armor icons at four times their size: a gold helm with a red plume, a blue breastplate with an eye at its center, a pair of green greaves wrapped in vines, and a dark breastplate with a red gem"
+	width="612"
+	height="168"
+	loading="lazy"
+	class="post-pixel"
+/>
+
+Armor is the newest kind of Item. A piece is a Helm, a Cuirass or Greaves, and it
+changes how your fights start: more or less life, a smaller hand, a free mulligan, an
+Emblem. It only counts while you're wearing it, and you can swap between fights as
+often as you like. Seer's Cuirass, the blue one, is the first that exists as more than
+a drawing.
+
+All of it lives in the Satchel, which opens from the map and has pages for Armor, Mods
+and Potions. Potions are real inventory now, so one you drink in a fight is gone
+afterward.
+
+And gold finally has somewhere to go. A Store stocks nine things when you arrive,
+mostly cards, plus Potions and Armor, and never restocks. It buys at a third of what
+it sells for. Some of its cards come with a Mod already on them, which costs extra, or
+a Hex, which gets you a discount.
+
+## Where it stands
+
+There are 374 cards, 106 decision records and around 5,250 test functions. Next up is
+choosing your Hero and getting dealt a starting collection, then the Workshop, the
+treasure after Elite fights, and the dilemmas and gambles waiting at Chaos nodes. After
+that it's content for the other four colors, and then the first build goes out.
