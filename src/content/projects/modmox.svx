@@ -1,6 +1,6 @@
 ---
 title: ModMox
-blurb: A Magic rules engine in Godot, built to the Comprehensive Rules so a roguelike can let players rewrite their own cards, with an AI to play against and a full run across generated maps.
+blurb: A Magic rules engine in Godot, built to the Comprehensive Rules so a roguelike can let players rewrite their own cards, with an AI to play against and a first demo build.
 tags: [game]
 tools: [Godot 4.7.2, GDScript, GUT]
 date: 2026-11-06
@@ -13,19 +13,19 @@ changed. A spell might lose a point of its cost, a creature might pick up flying
 burn spell might stop targeting and hit everything instead. Underneath it is a rules
 engine for Magic, written in GDScript as a self-contained Godot addon that knows
 nothing about the game around it, with an AI that plays it and a screen to play on.
-The roguelike around that has started to exist too.
+The roguelike around that now exists as a first demo build.
 
 The engine handles the pregame and London mulligans, every
 phase and step of a turn, priority and the stack, lands and mana, casting with
 targets, combat with first strike, double strike and trample, state-based actions,
 triggered abilities, the layer system for static abilities, replacement and prevention
 effects, and abilities activated from Emblems and Potions. The current card pool is
-374 cards from 92 sets, from Grizzly Bears and Lightning Bolt to Oblivion Ring and
+688 cards from 109 sets, from Grizzly Bears and Lightning Bolt to Oblivion Ring and
 Brimaz, King of Oreskos, and every one of them is plain data. A whole encounter
 against the AI is playable on screen, from the opening hand to the last point of
-damage, and a run strings them together across five Stages: build a deck, walk each
-map, win cards from the Villains you beat, spend gold at a Store, and beat the fifth
-Boss before your Hearts run out.
+damage, and a run strings them together: pick a Hero, build a deck from the cards
+you're dealt, walk each map, win cards from the Villains you beat, spend gold at
+Stores and Workshops, and beat the Boss before your Hearts run out.
 
 ## Why follow the real rules
 
@@ -132,6 +132,10 @@ uses the stack like any other ability and is gone even if it's countered.
 	class="post-pixel"
 />
 
+A run starts on Choose your Hero, with six Named Heroes, each a Magic planeswalker
+with a portrait of their own. Your first Collection is 90 cards dealt from a Starting
+Pool of 540, the first 15 of them from your Hero's color.
+
 A run is one plain data object holding its seed, your Collection of cards, your saved
 decks, three Hearts and your gold. It knows nothing about screens, and a test fails if
 anything on the run side names a file in the GUI. The Collection owns every card and a
@@ -146,9 +150,10 @@ Each Stage's map is generated from the run's seed. The generator rolls a map, ch
 the whole thing against its rules, and throws it away and rolls again if it fails,
 instead of repairing it, which keeps the odds honest and the map exactly replayable.
 Every kind of random choice in a run draws from a stream of its own, so adding a new
-one never reshuffles the old ones. A run plays five Stages, one per Tier and each a
-different color, and ends on a win or loss screen. Fights and Stores are the stops on
-the map that do something so far. Workshops and treasure are still to come.
+one never reshuffles the old ones. A run is built to play five Stages, one per Tier and each a
+different color, and ends on a win or loss screen. The demo has one finished Stage,
+so after its Boss you choose between ending the run as a win and going on to the next
+Tier on a fresh map.
 
 A run is saved as a snapshot each time you arrive at a node. Beside it the game keeps
 a Run Log of every choice made, which with the seed replays the run exactly. The log
@@ -158,7 +163,13 @@ Winning a fight pays Spoils: gold, and one to three cards drawn evenly from the
 Villain's own deck, so the decks themselves are the tuning. You take all of it, and a
 loss or a draw pays nothing.
 
-## Mods, Armor and the Store
+Every kind of stop on the map does something. After an Elite fight, won or lost,
+there's a Trove that offers three Items and lets you take one. A Chaos node holds a
+Dilemma: a title, a picture, a few lines about what's happening, and up to three
+Choices whose Consequences you don't see until you've picked. There are ten so far,
+and one of them leads to a Villain who is on no Stage.
+
+## Mods, Armor and the shops
 
 <img
 	src="/modmox/mod-icons.webp"
@@ -171,14 +182,18 @@ loss or a draw pays nothing.
 
 A Mod has a rarity, an Augmentation, which is what it does to a card, and a Mod Cost,
 which is what it adds to the card's mana cost. Its text is generated the way rules
-text is, and its name goes in front of the card's. There are 26 so far. Armor is a
-Helm, a Cuirass or Greaves that changes how your fights start, such as your life or
-your opening hand, and only counts while worn. Mods, Armor and Potions are kept in the
-Satchel between fights.
+text is, and its name goes in front of the card's. There are 90 so far, 13 of them Hexes. Armor
+is a Helm, a Cuirass or Greaves that changes how your fights start, such as your life
+or your opening hand, and only counts while worn. It comes in five sets of three.
+Mods, Armor and the nine Potions are kept in the Satchel between fights.
 
 A Store stocks nine things when you arrive, mostly cards, and never restocks. Every
 price comes from one formula based on rarity, and the Store buys at a third of what it
 sells for.
+
+A Workshop sells four Mods and offers two services. Removal takes a Mod or a Hex off a
+card, and Duplication makes an exact second copy of a card, Mods and Hexes included.
+Every Stage has one right after its start and one right before its Boss.
 
 ## Stages and Villains
 
@@ -193,7 +208,7 @@ sells for.
 
 A Stage lists its Villains by Rank, Lesser, Elite and Boss, and a Villain's Rank comes
 from the list it was taken from, so the same Villain can be an Elite early and a
-Lesser later. The first real Stage is Kitty Keep, white's first, with eight cat
+Lesser later. The first real Stage is Kitty Keep, white's first, with nine cat
 Villains that each have a deck of their own. It has a backdrop as tall as its whole
 map that scrolls as you climb, and scenery placed at random from the run's seed. The
 other colors are still placeholders.
@@ -215,9 +230,11 @@ specific card.
 ## How it's tested
 
 Each milestone starts by agreeing on its scope and test scenarios, gets built
-test-first with GUT, and isn't done until everything is green. There are around 5,250
+test-first with GUT, and isn't done until everything is green. There are around 4,500
 tests across the engine, the AI, the run and the GUI, run headless from one script, with a
-check for leaked objects. To make sure the engine's tests actually pin the rules down,
+check for leaked objects. That's after a cull: the suite had passed 6,000 tests and
+half an hour a run, so I kept only the tests whose failure would mean something a
+player could hit. To make sure the engine's tests actually pin the rules down,
 I break the rules on purpose at the end of each engine milestone and count how many of
 those mutations the suite catches. Milestone 10 caught 35 of 36. The AI gets a soak
 test that plays whole seeded encounters against itself and checks that each one ends
@@ -245,14 +262,15 @@ and replays exactly, and tournaments between AI settings to measure which plays 
 - **Decision records.** More than a hundred ADRs cover the design, alongside two glossaries
   and a milestone roadmap.
 
-The game exports to Windows and Linux, and the roadmap now leads to a first build for
-playtesters. Next up is choosing a Hero and being dealt a starting collection. I've
-written up the work so far in six posts:
+The game exports to Windows and Linux, and Demo 0.1.0 is the first build made for
+playtesters, who can send bug reports from the Pause Menu. Next up is content for the
+other four colors. I've written up the work so far in seven posts:
 [A modular Magic engine](/blog/a-modular-magic-engine) on the first nine milestones,
 [ModMox gets an opponent](/blog/modmox-gets-an-opponent) on the AI and the first of
 the GUI, [ModMox: Encounter-Enabled](/blog/modmox-encounter-enabled) on finishing the
 encounter, [ModMox: On the Map](/blog/modmox-on-the-map) on the Deckbuilder and the
 Stage Map, [ModMox: Kitty Keep](/blog/modmox-kitty-keep) on the first real Stage, its
-Villains and the card track, and
+Villains and the card track,
 [ModMox: Road to a Demo](/blog/modmox-road-to-a-demo) on full-length runs, saving,
-Mods, Armor and the Store.
+Mods, Armor and the Store, and [ModMox: Demo 0.1.0](/blog/modmox-demo-0-1-0) on
+Heroes, the Workshop, Troves, Dilemmas and the first build.

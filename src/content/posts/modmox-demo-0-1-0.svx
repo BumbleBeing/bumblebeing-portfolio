@@ -1,0 +1,134 @@
+---
+title: 'ModMox: Demo 0.1.0'
+blurb: The first build is out. Six Heroes to pick from, a Workshop, treasure after Elite fights, Dilemmas at the Chaos nodes, and a full count of everything that shipped.
+date: 2026-12-03
+tags: [game]
+---
+
+<img
+	src="/modmox/named-heroes.webp"
+	alt="Six pixel art portraits at five times their size: a knight in a white hood holding a spear, a young man in a blue hood, a dark-haired woman with glowing purple eyes and gold horns, a man with rocky skin and glowing orange veins, an elf with a green gem on her forehead, and an old man with a white beard and goggles"
+	width="560"
+	height="380"
+	class="post-pixel"
+/>
+
+[Last time](/blog/modmox-road-to-a-demo) I listed what stood between ModMox and a
+first build: choosing your Hero, the Workshop, treasure after Elite fights, and
+whatever waits at Chaos nodes. Five days and 22 commits later all of that is in, and
+Demo 0.1.0 is tagged and exported for playtesters. The work fell into five chunks:
+
+## Pick a Hero, get a collection
+
+A new run now starts on Choose your Hero. There are six Named Heroes, each a Magic
+planeswalker with a portrait of their own: Elspeth, Jace, Liliana, Koth, Nissa and
+Urza.
+
+Your first Collection is no longer a debug handout. It's 90 cards dealt from the
+Starting Pool, which is finished at 540 cards. The deal is random with a head start:
+the first 15 come from your Hero's color, and the rest come from the whole pool. So
+you can count on having a color to build around, and everything past that is luck.
+
+## Every stop on the map does something
+
+The Workshop was the last shop missing. It sells four Mods, buys what you don't want,
+and offers two services. Removal takes a Mod or a Hex off a card, and the Mod goes
+back in your Satchel. Duplication makes an exact second copy of a card, Mods and Hexes
+included. There's one Workshop at the start of each Stage and one right before the
+Boss.
+
+<img
+	src="/modmox/potions.webp"
+	alt="Nine pixel art potion bottles at three times their size, in two rows: a green sprout in a round flask, a red flask, a tall black bottle with glowing eyes, a pale blue flask, a flask holding a flame, a wide jar of fog, a square bottle with a glowing blue core, a small purple bottle, and a wide jar of swirling red and blue"
+	width="600"
+	height="252"
+	loading="lazy"
+	class="post-pixel"
+/>
+
+The Trove comes after every Elite fight, whether you won it or not. It offers three
+Items and you take one. Mostly that's a Mod or a Potion, and now and then a piece of
+Armor. Big Gulp was the only Potion for a long time, and now it has eight friends,
+each with a bottle of its own.
+
+Chaos nodes were the last blank on the map. I'd planned two kinds of thing for them,
+Twists and Gambles, and during the design round they merged into one: a Dilemma. A
+Dilemma is a title, a picture, a few lines about what's happening, and up to three
+Choices. Each Choice has Consequences, like gold, a Heart, or a Hex on a card, and you
+don't see them until you've picked. At the Toll Bridge you can pay the troll, wrestle
+the troll, or go look for a ford. Another one ends in a fight with the Doppelganger, a
+Villain who isn't on any Stage and can only be met this way.
+
+## More to wear
+
+<img
+	src="/modmox/armor-sets.webp"
+	alt="Fifteen pixel art armor icons at three times their size, in five columns of helm, breastplate and greaves: a gold set with a red plume, a blue set with eyes, a bone white set with green glints, a dark red set cracked with lava, and a green set wrapped in vines"
+	width="600"
+	height="368"
+	loading="lazy"
+	class="post-pixel"
+/>
+
+Seer's Cuirass was the only Armor that did anything last time. Now there are five
+full sets, and each has a Helm, a Cuirass and Greaves. That's 15 pieces. Mods grew
+more than anything else, from 26 to 90. The only Unique one is Mirroring, which makes
+a creature become a copy of something else.
+
+## Getting it ready for other people
+
+The demo is one Stage, Kitty Keep, since it's the only one with art, Villains and
+decks of its own. Beat its Boss and you get a choice: end the run as a win, or go on
+to the next Tier with a fresh map of the Keep. The Villains stay the same, but the
+Spoils, shops, Troves and Dilemmas are rolled at the higher Tier. That replaces four
+placeholder Stages nobody should have to see.
+
+Playtesters need a way to tell me what broke, so there's a Pause Menu on every screen
+now, and it has two buttons that only a playtest build shows. Report a Bug sends a
+title, a description, a screenshot and the Run Log to the game's Discord. Report Dumb
+AI does the same for a bad play by the Villain, with the AI's own log of the fight
+attached.
+
+Two engine bugs are worth a mention. The game would offer you a spell you could pay
+the mana for and could pay the tap cost for, but not both at once. Fixing that also
+took one AI test from 70 seconds to half a second. The other was a "you may" that
+counted as yes when nobody had been asked. It came down to operator precedence, and
+to yes being stored as zero.
+
+I also cut the test suite down. It had grown to 6,100 tests and half an hour a run,
+so I went through it file by file and kept only the tests whose failure would mean
+something a player could hit. That removed 1,476 tests and took the run down to 20
+minutes.
+
+## Shipping it
+
+Demo 0.1.0 went out for Windows and Linux. Demo 0.1.1 followed right behind it,
+because the builds were huge. Card art was being imported lossless, and switching it
+to lossy took the Linux build from 543 MB to 202 MB and the Windows one from 579 MB to
+238 MB.
+
+## What's in the demo
+
+Here's the full count.
+
+- **688 cards** from 109 sets: 389 creatures, 99 instants, 87 artifacts, 82
+  enchantments, 74 sorceries and 27 lands, plus 62 tokens
+- **540 cards in the Starting Pool**, with 90 dealt to you at the start of a run
+- **6 Named Heroes**
+- **90 Mods**: 26 Common, 23 Uncommon, 24 Rare, 16 Mythic and 1 Unique. 13 of them
+  are Hexes. 59 can go on creatures, 30 on lands, and 7 or 8 on each other card type
+- **15 pieces of Armor** in 5 sets
+- **9 Potions**
+- **10 Dilemmas**
+- **10 Villains**: Kitty Keep's 3 Lesser Villains, 3 Elites and 3 Bosses, each with a
+  deck of its own, plus the Doppelganger
+- **1 Stage**, Kitty Keep, playable at all 5 Tiers, with two Stores and two
+  Workshops on every map
+- **121 decision records** and around 4,500 test functions behind it all
+
+## Where it stands
+
+The demo is a whole run with every kind of node working. What
+comes next depends on what the playtesters send back. After that the roadmap has a
+reveal screen before each fight, a Custom Hero, and then the big one: the other four
+colors need Stages of their own.
