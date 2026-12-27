@@ -1,0 +1,145 @@
+---
+title: 'ModMox: Packs and Patches'
+blurb: Runs now start with two themed Packs, Dilemmas show their odds, the Villain stops wasting its spells, and every card becomes a text file you can actually read.
+date: 2026-12-26
+tags: [game]
+---
+
+<img
+	src="/modmox/menu-soldier.webp"
+	alt="Eight pixel art pictures of the same red-plumed soldier at four times their size: with small white wings, turned green and dripping poison, pale with red eyes and a heart beside him, running with a lightning bolt, holding two spears, as a horned green goblin, with purple spider legs, and hiding behind a large shield"
+	width="612"
+	height="316"
+	class="post-pixel"
+/>
+
+[Last time](/blog/modmox-demo-0-1-0) I'd just exported the first demo and listed
+everything in it. This one covers the 21 commits since, which take in Demo 0.2.0 and
+the start of what comes after it. A fair amount of it is me undoing things I described
+in that post. The work fell into five chunks:
+
+## Choose your Packs
+
+The Starting Pool is already gone. It was 540 cards, you were dealt 90 of them, and
+your first job in a run was to dig a deck out of the pile. The cards are all still in
+the game, and Stores still sell them.
+
+Now you start with a deck that works. After picking a Hero you're offered three Packs
+in your Hero's color and take one, then three more of any color and take another. A
+Pack is 20 cards built around a theme, basic lands included, so two of them make a
+legal 40-card deck. If you've played Jumpstart, it's that. The deck is named after
+what went into it, so you might set off with Zombies & Food. There are 16 Packs so
+far, including Soldiers, Robots, Heroic and Lifegain.
+
+All you see beforehand is a sealed wrapper with a name, its colors and one card's art.
+You also start with 200 gold now, and Rares and Mythics got cheaper at the Store, so
+there's room to take the deck somewhere from there.
+
+## Knowing what you're getting into
+
+Dilemmas used to keep their Consequences secret until you'd picked, which made every
+Choice a guess. So each one now has an Odds Bar under its words, split into the ways
+it can go, as wide as they are likely and colored by whether they're good for you.
+Wrestling the troll at the Toll Bridge turns out to be a 40% chance at some gold and a
+60% chance of starting your next fight down 5 life. You still don't know which one
+you'll get.
+
+The Stage Map opened up too. You could only ever see your own row and the two ahead.
+Now you can scroll along the whole Stage, and a Stage Rail down the left side shows
+where you are in it, with the Boss waiting at the top.
+
+A few smaller things changed in the same spirit. Mods are applied from the Satchel,
+which shows you every card a Mod fits and what it would look like after. In a fight,
+resting the cursor on a card brings it up in the Inspector. I'd tried that back in
+[November](/blog/modmox-encounter-enabled) and dropped it for being too busy, and it
+turned out that all it needed was a fifth of a second's delay. And pressing Continue
+after a long fight used to freeze the game for over two seconds while it worked out
+the Run Log's record of it. It does that during the fight now, and the freeze is gone.
+
+## A Villain with better habits
+
+Playtesting turned up two bad habits. The Villain would answer nearly anything you
+cast with a pump spell that did nothing, and it would play Whitemane Lion, a cat that
+returns one of your own creatures to your hand, return the Lion itself, and then do it
+all over again.
+
+I thought I'd fixed the first one in November. I had, on Normal and Hard. Runs are
+played on Easy, which was still scoring a pump while the bonus was on the creature.
+Now Easy uses the same judgment as Normal and just doesn't look as far ahead. The Lion
+came down to timing. Playing a card and passing were being scored at slightly
+different moments, so doing something pointless could look better than doing nothing.
+
+It's also better at combat. The Villain never used to block one attacker with more
+than two creatures, and now it'll send as many as it takes. It won't attack or block
+into a pump it can see you have the mana for, either. The first version of that
+thought so hard about one crowded board that a single attack took it 110 seconds, so
+there's a limit on it now.
+
+To check that changes like these don't make it worse, the AI plays itself in pairs of
+games with the same deck on both sides, and keeps going until the result is clear one
+way or the other. The next step is letting those tournaments tune the numbers it
+judges a board with. That's built, but I haven't run it yet.
+
+## Cards you can read
+
+<img
+	src="/modmox/keyword-icons.webp"
+	alt="Twenty white pixel art keyword icons at four times their size in three rows, starting with a figure climbing out of a crack in the ground, a curling arrow, a hand reaching up out of the ground, a wing, a bow, a paw print and a horned monster face"
+	width="608"
+	height="272"
+	loading="lazy"
+	class="post-pixel"
+/>
+
+The pool is at 764 cards from 111 sets, up from 688. Every one of the new ones is in a
+Pack, and they brought Modular, Overload, valiant and Escape with them. Escape lets
+you cast a card again from your graveyard, and its icon is the figure climbing out of
+the ground at the top left. The soldier at the top of the post lives on the main menu,
+where he acts out some of the older keywords.
+
+The bigger change is what a card is made of. Cards have always been data, but it was
+data only Godot could love. Lightning Bolt took 58 lines of numbered references. Every
+card is now a Card Spec, a plain text file, and this is all of Lightning Bolt:
+
+```
+name: Lightning Bolt
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target
+```
+
+The engine reads these directly, so there's no second copy to keep in step. Converting
+the whole pool took it from about 56,000 lines to 16,000. If I get a field wrong, it
+tells me which line and what it thinks I meant.
+
+## Smaller downloads
+
+Every new version of the demo has meant downloading the whole thing again, over 200 MB
+of it, when most of that is art that hasn't changed. So versions now come in two
+kinds. A Release, like 0.3.0, is a full download. A Patch, like 0.3.1, is only the
+files that changed since, and loads over the Release as the game starts. The one I
+tested with was 416 KB.
+
+If a Patch breaks the game's start twice in a row, the game throws it out and goes
+back to the Release. The loading half is done. The half that goes and fetches a Patch
+for you is still a proposal.
+
+## Where it stands
+
+There are 764 cards, 16 Packs, 133 decision records and just under 5,000 test
+functions. Demo 0.2.0 has the Packs, the Odds Bars and the Stage Rail. Card Specs,
+Escape, the bigger blocks and the patching are waiting on 0.3.0, which will be the
+first version that can be patched. After that, Kitty Keep gets some company, with a
+first Stage each for blue, black, red and green.

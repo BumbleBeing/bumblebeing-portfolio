@@ -15,17 +15,17 @@ engine for Magic, written in GDScript as a self-contained Godot addon that knows
 nothing about the game around it, with an AI that plays it and a screen to play on.
 The roguelike around that now exists as a first demo build.
 
-The engine handles the pregame and London mulligans, every
-phase and step of a turn, priority and the stack, lands and mana, casting with
-targets, combat with first strike, double strike and trample, state-based actions,
-triggered abilities, the layer system for static abilities, replacement and prevention
-effects, and abilities activated from Emblems and Potions. The current card pool is
-688 cards from 109 sets, from Grizzly Bears and Lightning Bolt to Oblivion Ring and
-Brimaz, King of Oreskos, and every one of them is plain data. A whole encounter
-against the AI is playable on screen, from the opening hand to the last point of
-damage, and a run strings them together: pick a Hero, build a deck from the cards
-you're dealt, walk each map, win cards from the Villains you beat, spend gold at
-Stores and Workshops, and beat the Boss before your Hearts run out.
+The engine handles the pregame and London mulligans, every phase and step of a turn,
+priority and the stack, lands and mana, casting with targets, combat with first strike,
+double strike and trample, state-based actions, triggered abilities, the layer system
+for static abilities, replacement and prevention effects, and abilities activated from
+Emblems and Potions. The current card pool is 764 cards from 111 sets, from Grizzly
+Bears and Lightning Bolt to Oblivion Ring and Brimaz, King of Oreskos, and every one of
+them is a plain text file. A whole encounter against the AI is playable on screen, from
+the opening hand to the last point of damage, and a run strings them together: pick a
+Hero, take two themed Packs as your first deck, walk each map, win cards from the
+Villains you beat, spend gold at Stores and Workshops, and beat the Boss before your
+Hearts run out.
 
 ## Why follow the real rules
 
@@ -51,6 +51,12 @@ damage equal to the number of Goblins you control" without new code. Every effec
 reaches its targets through a Selection, so turning "target creature" into "each
 creature" is a data change too. If a card can't be built from the primitives, the fix
 is to add a primitive, not to script the card.
+
+Each card is written as a Card Spec, a short text file of indented fields that a person
+can read and write. Lightning Bolt is 16 lines, down from 58 when it was a saved Godot
+resource. The engine reads the files directly, with nothing compiled in between, and a
+mistake in one is reported with its line and what it might have meant. Potions, Emblems
+and tokens are written the same way.
 
 Rules classifications are worked out from a card's contents instead of being set by
 hand. Whether an ability is a mana ability follows CR 605.1a, so a modification that
@@ -91,6 +97,13 @@ The search didn't buy much strength at first. Normal beat Easy 52.5% of the time
 200 games, short of the 55% I was aiming for, mostly because combat is planned the
 same way at every level. Since then it has learned to judge a combat trick by what's
 left after the turn ends, which stopped it from spending mana on pumps that do nothing.
+It blocks with as many creatures as it takes to kill an attacker, and it won't attack or
+block into an ability on the board that you have the mana for.
+
+Changes to it are measured in tournaments. Two versions play pairs of games with the
+same deck on both sides until a sequential test can call the result, so a lucky matchup
+can't decide it. The same tournaments are meant to tune the weights it scores a board
+with, which is built and hasn't been run yet.
 
 ## The screen
 
@@ -111,8 +124,8 @@ Oracle wording, so a modified card always says what it does. The screen still re
 its board from every snapshot, and animation sits on top: an object outside the board
 remembers where each card was, and cards ease to their new places or fly between
 zones. The Villain's answers are paced so you can read them, the game taps your lands
-for you with the same planner the AI uses, and right-clicking a card pins it in an
-inspector that shows everything currently affecting it.
+for you with the same planner the AI uses, and resting the cursor on a card shows it
+in an inspector with everything currently affecting it. A right-click pins it there.
 
 ## Emblems and Potions
 
@@ -133,8 +146,10 @@ uses the stack like any other ability and is gone even if it's countered.
 />
 
 A run starts on Choose your Hero, with six Named Heroes, each a Magic planeswalker
-with a portrait of their own. Your first Collection is 90 cards dealt from a Starting
-Pool of 540, the first 15 of them from your Hero's color.
+with a portrait of their own. Then you choose two Packs, one from three in your Hero's
+color and one from three of any color. A Pack is 20 cards built around a theme, so the
+two together are a legal 40-card deck. There are 16 so far, and you see only a Pack's
+name, colors and one card's art before you take it.
 
 A run is one plain data object holding its seed, your Collection of cards, your saved
 decks, three Hearts and your gold. It knows nothing about screens, and a test fails if
@@ -149,6 +164,7 @@ one place a deck's legality is checked.
 Each Stage's map is generated from the run's seed. The generator rolls a map, checks
 the whole thing against its rules, and throws it away and rolls again if it fails,
 instead of repairing it, which keeps the odds honest and the map exactly replayable.
+You can scroll along the whole Stage, and a Stage Rail beside it shows where you are.
 Every kind of random choice in a run draws from a stream of its own, so adding a new
 one never reshuffles the old ones. A run is built to play five Stages, one per Tier and each a
 different color, and ends on a win or loss screen. The demo has one finished Stage,
@@ -166,8 +182,8 @@ loss or a draw pays nothing.
 Every kind of stop on the map does something. After an Elite fight, won or lost,
 there's a Trove that offers three Items and lets you take one. A Chaos node holds a
 Dilemma: a title, a picture, a few lines about what's happening, and up to three
-Choices whose Consequences you don't see until you've picked. There are ten so far,
-and one of them leads to a Villain who is on no Stage.
+Choices. Each Choice has an Odds Bar showing what it may bring and how likely that is.
+There are ten Dilemmas so far, and one of them leads to a Villain who is on no Stage.
 
 ## Mods, Armor and the shops
 
@@ -185,7 +201,8 @@ which is what it adds to the card's mana cost. Its text is generated the way rul
 text is, and its name goes in front of the card's. There are 90 so far, 13 of them Hexes. Armor
 is a Helm, a Cuirass or Greaves that changes how your fights start, such as your life
 or your opening hand, and only counts while worn. It comes in five sets of three.
-Mods, Armor and the nine Potions are kept in the Satchel between fights.
+Mods, Armor and the nine Potions are kept in the Satchel between fights, and a Mod is
+applied from there, with a preview of every card it fits.
 
 A Store stocks nine things when you arrive, mostly cards, and never restocks. Every
 price comes from one formula based on rarity, and the Store buys at a third of what it
@@ -229,16 +246,16 @@ specific card.
 
 ## How it's tested
 
-Each milestone starts by agreeing on its scope and test scenarios, gets built
-test-first with GUT, and isn't done until everything is green. There are around 4,500
-tests across the engine, the AI, the run and the GUI, run headless from one script, with a
-check for leaked objects. That's after a cull: the suite had passed 6,000 tests and
-half an hour a run, so I kept only the tests whose failure would mean something a
-player could hit. To make sure the engine's tests actually pin the rules down,
-I break the rules on purpose at the end of each engine milestone and count how many of
-those mutations the suite catches. Milestone 10 caught 35 of 36. The AI gets a soak
-test that plays whole seeded encounters against itself and checks that each one ends
-and replays exactly, and tournaments between AI settings to measure which plays better.
+Each milestone starts by agreeing on its scope and test scenarios, gets built test-first
+with GUT, and isn't done until everything is green. There are just under 5,000 tests
+across the engine, the AI, the run and the GUI, run headless from one script, with a
+check for leaked objects. That's after a cull: the suite had passed 6,000 tests and half
+an hour a run, so I kept only the tests whose failure would mean something a player
+could hit. To make sure the engine's tests actually pin the rules down, I break the
+rules on purpose at the end of each engine milestone and count how many of those
+mutations the suite catches. Milestone 10 caught 35 of 36. The AI gets a soak test that
+plays whole seeded encounters against itself and checks that each one ends and replays
+exactly, and tournaments between AI settings to measure which plays better.
 
 ## The architecture
 
@@ -250,8 +267,8 @@ and replays exactly, and tournaments between AI settings to measure which plays 
   Presenter mentions the engine.
 - **Run.** `run/`, a run's state with no nodes in it, which never names anything in
   the GUI and answers which screen comes next with a plain value.
-- **Content.** Card Definitions live game-side in `content/cards/` as `.tres` files,
-  with a test that checks no two cards share a sub-resource.
+- **Content.** Card Definitions live game-side in `content/cards/` as `.card` text
+  files, which the engine reads and writes by reflection over its own primitives.
 - **Events.** Every change to the game goes through one pipeline: proposed, offered
   to replacement effects, applied, logged, then checked for triggers.
 - **Layers.** Characteristics are always read through one query, and the layer engine
@@ -262,15 +279,18 @@ and replays exactly, and tournaments between AI settings to measure which plays 
 - **Decision records.** More than a hundred ADRs cover the design, alongside two glossaries
   and a milestone roadmap.
 
-The game exports to Windows and Linux, and Demo 0.1.0 is the first build made for
-playtesters, who can send bug reports from the Pause Menu. Next up is content for the
-other four colors. I've written up the work so far in seven posts:
-[A modular Magic engine](/blog/a-modular-magic-engine) on the first nine milestones,
-[ModMox gets an opponent](/blog/modmox-gets-an-opponent) on the AI and the first of
-the GUI, [ModMox: Encounter-Enabled](/blog/modmox-encounter-enabled) on finishing the
-encounter, [ModMox: On the Map](/blog/modmox-on-the-map) on the Deckbuilder and the
-Stage Map, [ModMox: Kitty Keep](/blog/modmox-kitty-keep) on the first real Stage, its
-Villains and the card track,
-[ModMox: Road to a Demo](/blog/modmox-road-to-a-demo) on full-length runs, saving,
-Mods, Armor and the Store, and [ModMox: Demo 0.1.0](/blog/modmox-demo-0-1-0) on
-Heroes, the Workshop, Troves, Dilemmas and the first build.
+The game exports to Windows and Linux, and the current build is Demo 0.2.0, where
+playtesters can send bug reports from the Pause Menu. From 0.3.0 on, the plan is for
+small updates to be Patches that load over the build you have, with a full download only
+for a new Release. Stages for the other four colors are on the way too. I've written up
+the work so far in eight posts: [A modular Magic engine](/blog/a-modular-magic-engine)
+on the first nine milestones, [ModMox gets an opponent](/blog/modmox-gets-an-opponent)
+on the AI and the first of the GUI, [ModMox:
+Encounter-Enabled](/blog/modmox-encounter-enabled) on finishing the encounter, [ModMox:
+On the Map](/blog/modmox-on-the-map) on the Deckbuilder and the Stage Map, [ModMox:
+Kitty Keep](/blog/modmox-kitty-keep) on the first real Stage, its Villains and the card
+track, [ModMox: Road to a Demo](/blog/modmox-road-to-a-demo) on full-length runs,
+saving, Mods, Armor and the Store, [ModMox: Demo 0.1.0](/blog/modmox-demo-0-1-0) on
+Heroes, the Workshop, Troves, Dilemmas and the first build, and [ModMox: Packs and
+Patches](/blog/modmox-packs-and-patches) on Packs, Odds Bars, a better Villain and Card
+Specs.
